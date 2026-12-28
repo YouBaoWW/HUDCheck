@@ -80,6 +80,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .report { padding: 20px 22px 40px; background: var(--sheet); min-height: 100%; border-left: 1px solid var(--line); }
 .summary h2 { font-size: 28px; }
 .summary p { color: var(--soft); margin-top: 6px; }
+.summary .more { padding: 4px 0; }
 .check { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
 .check > header { display: flex; align-items: center; gap: 10px; }
 .check h3 { font-size: 21px; }
