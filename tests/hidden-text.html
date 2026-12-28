@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Restore hidden text</title>
+<!-- Run node tools/serve.js and open http://127.0.0.1:4173/tests/hidden-text.html -->
+<p><output>Checking the example screenshot…</output></p>
+<iframe title="HUDCheck" width="1100" height="700"></iframe>
+<script>
+  const frame = document.querySelector('iframe');
+  const result = document.querySelector('output');
+  function expect(ok, message) { if (!ok) throw new Error(message); }
+  frame.onload = async () => {
+    try {
+      const { load, state } = frame.contentWindow.HUDCheckPage;
+      const doc = frame.contentDocument;
+      const restore = () => doc.querySelector('#summary button');
+      const hide = () => doc.querySelector('.dismiss').click();
+      const report = () => ['summary', 'marks', 'sections'].map(id => doc.getElementById(id).textContent).join('|');
+      const image = new Image();
+      image.src = 'example.png';
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      await load(canvas, 'example.png');
+      const original = report();
+      expect(!restore(), 'Nothing is hidden yet');
+      hide();
+      expect(state.hidden.size === 1 && restore(), 'One hidden block needs a restore button');
+      hide();
+      expect(state.hidden.size === 2 && report() !== original, 'Two text blocks should be hidden');
+      restore().click();
+      expect(!state.hidden.size && !restore() && report() === original, 'Restore the report and marks together');
+      hide();
+      await load(canvas, 'next.png');
+      expect(!state.hidden.size && !restore(), 'Hidden text must not carry over to the next screenshot');
+      result.textContent = document.title = 'PASS — restore hidden text';
+    } catch (error) {
+      result.textContent = document.title = 'FAIL — ' + error.message;
+    }
+  };
+  frame.src = '../index.html';
+</script>
+</html>
