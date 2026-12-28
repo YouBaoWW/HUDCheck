@@ -144,9 +144,18 @@
     const bad = S.findings.filter((f) => f.level === 'problem').length, warn = S.findings.length - bad;
     const n = S.texts.filter((t) => !S.hidden.has(t)).length;
     const head = !S.findings.length ? 'Nothing to fix here' : [bad && plural(bad, 'problem'), warn && plural(warn, 'warning')].filter(Boolean).join(', ');
-    $('summary').replaceChildren(
-      el('h2', { textContent: `${head} on ${S.device.on}` }),
-      el('p', { textContent: n ? `Checked ${plural(n, 'block')} of text. ${S.device.rule}` : 'No text was found in this picture. If there is some, measure it by hand below.' }));
+    const summary = $('summary');
+    summary.replaceChildren(el('h2', { tabIndex: -1, textContent: `${head} on ${S.device.on}` }));
+    if (n || !S.hidden.size) {
+      summary.append(el('p', { textContent: n ? `Checked ${plural(n, 'block')} of text. ${S.device.rule}` : 'No text was found in this picture. If there is some, measure it by hand below.' }));
+    }
+    if (S.hidden.size) {
+      const show = el('button', {
+        type: 'button', className: 'more', textContent: S.hidden.size === 1 ? 'Show again' : 'Show all again',
+        onclick: () => { S.hidden.clear(); check(); summary.querySelector('h2').focus(); },
+      });
+      summary.append(el('p', {}, `${plural(S.hidden.size, 'text block')} hidden. `, show));
+    }
     $('sections').replaceChildren(...HC.checks.map(section));
   }
 
@@ -171,7 +180,13 @@
     } else pick.append(crop(f));
     pick.append(el('p', { textContent: f.detail }), el('p', { className: 'fix', textContent: f.fix }));
     const art = el('article', { className: `finding${i === S.selected ? ' on' : ''}`, id: `f${i}` }, pick);
-    if (f.text) art.append(el('button', { type: 'button', className: 'dismiss', textContent: 'This isn\u2019t text, hide it', onclick: () => { S.hidden.add(f.text); check(); } }));
+    if (f.text) art.append(el('button', {
+      type: 'button', className: 'dismiss', textContent: 'This isn\u2019t text, hide it',
+      onclick: (e) => {
+        S.hidden.add(f.text); check();
+        if (e.detail === 0) $('summary').querySelector('button').focus();
+      },
+    }));
     return art;
   }
 
